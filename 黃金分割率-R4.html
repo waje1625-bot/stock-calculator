@@ -1,0 +1,92 @@
+<!DOCTYPE html>
+<html lang="zh-TW">
+<head>
+    <meta charset="UTF-8">
+    <title>股市全功能黃金分割工具</title>
+    <style>
+        body { font-family: 'Segoe UI', sans-serif; background-color: #1a1a2e; color: #fff; margin: 0; display: flex; justify-content: center; align-items: center; min-height: 100vh; padding: 20px; }
+        .calculator-card { background: #16213e; padding: 30px; border-radius: 20px; box-shadow: 0 15px 35px rgba(0,0,0,0.5); width: 100%; max-width: 450px; text-align: center; border: 1px solid #0f3460; }
+        h1 { color: #e94560; font-size: 26px; margin-bottom: 25px; letter-spacing: 1px; }
+        .input-row { display: flex; gap: 15px; margin-bottom: 20px; }
+        .input-group { flex: 1; text-align: left; }
+        .input-group label { display: block; margin-bottom: 8px; font-size: 13px; color: #95a5a6; }
+        input { width: 100%; padding: 12px; background: #0f3460; border: 1px solid #16213e; border-radius: 10px; color: white; font-size: 16px; box-sizing: border-box; }
+        input:focus { outline: none; border-color: #e94560; }
+        button { width: 100%; padding: 15px; background: #e94560; color: white; border: none; border-radius: 10px; cursor: pointer; font-size: 18px; font-weight: bold; transition: 0.3s; }
+        button:hover { background: #ff4d6d; transform: translateY(-2px); }
+        .result-area { margin-top: 30px; border-top: 1px solid #0f3460; padding-top: 20px; }
+        .section-title { font-size: 14px; color: #95a5a6; margin: 15px 0 10px; text-align: left; border-left: 3px solid #e94560; padding-left: 8px; }
+        .res-row { display: flex; justify-content: space-between; padding: 8px 0; border-bottom: 1px solid rgba(255,255,255,0.05); font-size: 15px; }
+        .support { color: #4eeaff; } 
+        .pressure { color: #ff6b6b; } 
+        .neutral { color: #f1c40f; }
+        .special { color: #bd93f9; } /* 新增點位的特殊顏色 */
+    </style>
+</head>
+<body>
+
+<div class="calculator-card">
+    <h1>股市黃金分割分析儀</h1>
+    <div class="input-row">
+        <div class="input-group">
+            <label>波段最高點</label>
+            <input type="number" id="high" placeholder="輸入高點" step="any">
+        </div>
+        <div class="input-group">
+            <label>波段最低點</label>
+            <input type="number" id="low" placeholder="輸入低點" step="any">
+        </div>
+    </div>
+    <button onclick="calculate()">分析點位</button>
+
+    <div class="result-area" id="output"></div>
+</div>
+
+<script>
+function calculate() {
+    let high = parseFloat(document.getElementById('high').value);
+    let low = parseFloat(document.getElementById('low').value);
+    let output = document.getElementById('output');
+
+    if (isNaN(high) || isNaN(low)) {
+        alert("請輸入正確數值！");
+        return;
+    }
+
+    let diff = high - low;
+
+    // 完整的點位清單
+    const levels = [
+        // 回檔支撐
+        { label: "0.191 極淺回檔", val: high - diff * 0.191, type: "support" },
+        { label: "0.236 回檔", val: high - diff * 0.236, type: "support" },
+        { label: "0.382 關鍵", val: high - diff * 0.382, type: "support" },
+        { label: "0.500 中線", val: high - diff * 0.500, type: "neutral" },
+        { label: "0.618 強勢", val: high - diff * 0.618, type: "support" },
+        { label: "0.786 深調", val: high - diff * 0.786, type: "support" },
+        // 擴展壓力
+        { label: "1.272 擴展", val: high + diff * 0.272, type: "pressure" },
+        { label: "1.382 擴展", val: high + diff * 0.382, type: "pressure" },
+        { label: "1.618 目標", val: high + diff * 0.618, type: "pressure" },
+        { label: "1.809 強力目標", val: high + diff * 0.809, type: "pressure" },
+        { label: "2.000 翻倍", val: high + diff, type: "pressure" }
+    ];
+
+    let html = `<div class="res-row"><span>波段價差：</span><span>${diff.toFixed(2)}</span></div>`;
+    
+    html += `<div class="section-title">回檔支撐區 (向下看)</div>`;
+    levels.filter(l => l.type !== 'pressure').forEach(l => {
+        html += `<div class="res-row ${l.type}"><span>${l.label}</span><span>${l.val.toFixed(2)}</span></div>`;
+    });
+
+    html += `<div class="section-title">上攻壓力區 (向上看)</div>`;
+    levels.filter(l => l.type === 'pressure').forEach(l => {
+        html += `<div class="res-row ${l.type}"><span>${l.label}</span><span>${l.val.toFixed(2)}</span></div>`;
+    });
+
+    output.innerHTML = html;
+}
+</script>
+
+</body>
+</html>
